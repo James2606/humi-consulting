@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Pesquisa de Clima — Humi Consulting" />
+  <title>Pesquisa de Clima | Humi Consulting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .page-pesquisa { min-height: 100vh; background: var(--cloud-white); padding: var(--section-pad) var(--space-md); }
+    .page-pesquisa .container-narrow { max-width: 640px; margin: 0 auto; }
+    .card { background: var(--cloud-white-pure); border: 1px solid var(--gray-200); padding: var(--space-xl); margin-bottom: var(--space-xl); }
+    .card h1 { font-size: var(--text-display); color: var(--slate-blue); margin-bottom: var(--space-sm); }
+    .card .subtitle { color: var(--text-muted); font-size: var(--text-small); margin-bottom: var(--space-lg); }
+    .form-group { margin-bottom: var(--space-lg); }
+    .form-group label { display: block; font-weight: 600; font-size: var(--text-small); color: var(--slate-blue-dark); margin-bottom: var(--space-xs); }
+    .form-group input[type="text"],
+    .form-group input[type="password"],
+    .form-group input[type="number"],
+    .form-group select { width: 100%; max-width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--gray-300); font-family: inherit; font-size: 1rem; color: var(--text); background: var(--cloud-white-pure); }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--slate-blue); box-shadow: 0 0 0 3px var(--golden-ochre-soft); }
+    .form-group select { cursor: pointer; appearance: auto; }
+    .form-section-title { font-size: 1rem; font-weight: 600; color: var(--slate-blue); text-transform: uppercase; letter-spacing: 0.06em; margin: var(--space-xl) 0 var(--space-md); padding-bottom: var(--space-xs); border-bottom: 2px solid var(--golden-ochre); }
+    .btn { display: inline-block; padding: 0.75rem 1.5rem; font-family: inherit; font-weight: 600; font-size: var(--text-small); text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; border: none; transition: background var(--duration-normal), color var(--duration-normal); }
+    .btn-primary { background: var(--slate-blue); color: var(--cloud-white); }
+    .btn-primary:hover { background: var(--slate-blue-dark); color: var(--cloud-white); }
+    .btn-secondary { background: transparent; color: var(--slate-blue); border: 2px solid var(--slate-blue); }
+    .btn-secondary:hover { background: var(--slate-blue); color: var(--cloud-white); }
+    .login-error { color: #c92a2a; font-size: var(--text-small); margin-top: var(--space-sm); display: none; }
+    .login-error.visible { display: block; }
+    .demo-hint { font-size: 0.75rem; color: var(--gray-500); margin-top: var(--space-md); }
+    #tela-formulario { display: none; }
+    #tela-formulario.ativo { display: block; }
+    #tela-login.oculto { display: none; }
+    .logo-link { display: inline-block; margin-bottom: var(--space-xl); color: var(--slate-blue); font-weight: 600; font-size: 1rem; }
+    .logo-link:hover { color: var(--golden-ochre); }
+    .sair { float: right; font-size: var(--text-small); color: var(--gray-500); }
+    .sair:hover { color: var(--slate-blue); }
+    .msg-sucesso { display: none; padding: var(--space-lg); background: rgba(34, 139, 34, 0.1); border: 1px solid #2f9e2f; color: #1a5f1a; margin-top: var(--space-lg); }
+    .msg-sucesso.ativo { display: block; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+    @media (max-width: 600px) { .form-grid-2 { grid-template-columns: 1fr; } }
+    .form-textarea { width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--gray-300); font-family: inherit; font-size: 1rem; resize: vertical; }
+    .form-textarea:focus { outline: none; border-color: var(--slate-blue); box-shadow: 0 0 0 3px var(--golden-ochre-soft); }
+  </style>
+</head>
+<body class="page-pesquisa">
+  <div id="tela-login" class="container-narrow">
+    <a href="index.html" class="logo-link">← Voltar ao site</a>
+    <div class="card">
+      <h1>Pesquisa de Clima</h1>
+      <p class="subtitle">Acesso restrito. Entre com suas credenciais para responder à pesquisa.</p>
+      <form id="form-login" autocomplete="on">
+        <div class="form-group">
+          <label for="login-usuario">Usuário</label>
+          <input type="text" id="login-usuario" name="usuario" required maxlength="100" placeholder="Seu usuário" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="login-senha">Senha</label>
+          <input type="password" id="login-senha" name="senha" required maxlength="100" placeholder="Sua senha" autocomplete="current-password" />
+        </div>
+        <p id="login-erro" class="login-error" role="alert">Usuário ou senha incorretos. Tente novamente.</p>
+        <button type="submit" class="btn btn-primary">Entrar</button>
+        <p class="demo-hint">Demonstração: usuário <strong>clima</strong> / senha <strong>humi2024</strong></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="tela-formulario" class="container-narrow">
+    <a href="index.html" class="logo-link">← Voltar ao site</a>
+    <button type="button" class="sair" id="btn-sair">Sair</button>
+    <div class="card">
+      <h1>Pesquisa de Clima Organizacional</h1>
+      <p class="subtitle">Suas respostas são anônimas e ajudam a melhorar o ambiente de trabalho.</p>
+
+      <form id="form-pesquisa">
+        <p class="form-section-title">Dados demográficos (opcional para anonimato)</p>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="genero">Gênero</label>
+            <select id="genero" name="genero">
+              <option value="">Selecione</option>
+              <option value="feminino">Feminino</option>
+              <option value="masculino">Masculino</option>
+              <option value="nao_binario">Não binário</option>
+              <option value="outro">Outro</option>
+              <option value="prefiro_nao">Prefiro não informar</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="estado_civil">Estado Civil</label>
+            <select id="estado_civil" name="estado_civil">
+              <option value="">Selecione</option>
+              <option value="solteiro">Solteiro(a)</option>
+              <option value="casado">Casado(a)</option>
+              <option value="uniao_estavel">União estável</option>
+              <option value="divorciado">Divorciado(a)</option>
+              <option value="viuvo">Viúvo(a)</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="setor">Setor / Unidade</label>
+            <select id="setor" name="setor">
+              <option value="">Selecione</option>
+              <option value="administrativo">Administrativo</option>
+              <option value="comercial">Comercial</option>
+              <option value="operacoes">Operações</option>
+              <option value="ti">TI</option>
+              <option value="rh">RH</option>
+              <option value="financeiro">Financeiro</option>
+              <option value="logistica">Logística</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tempo_empresa">Tempo de empresa</label>
+            <select id="tempo_empresa" name="tempo_empresa">
+              <option value="">Selecione</option>
+              <option value="ate_1">Até 1 ano</option>
+              <option value="1_3">De 1 a 3 anos</option>
+              <option value="3_5">De 3 a 5 anos</option>
+              <option value="5_10">De 5 a 10 anos</option>
+              <option value="mais_10">Mais de 10 anos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="idade">Idade</label>
+            <select id="idade" name="idade">
+              <option value="">Selecione</option>
+              <option value="18_24">18 a 24 anos</option>
+              <option value="25_34">25 a 34 anos</option>
+              <option value="35_44">35 a 44 anos</option>
+              <option value="45_54">45 a 54 anos</option>
+              <option value="55_mais">55 anos ou mais</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filhos">Filhos</label>
+            <select id="filhos" name="filhos">
+              <option value="">Selecione</option>
+              <option value="nao">Não</option>
+              <option value="1">Sim, 1</option>
+              <option value="2">Sim, 2</option>
+              <option value="3_mais">Sim, 3 ou mais</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="formacao">Formação</label>
+            <select id="formacao" name="formacao">
+              <option value="">Selecione</option>
+              <option value="medio">Ensino médio</option>
+              <option value="superior_incompleto">Superior incompleto</option>
+              <option value="superior_completo">Superior completo</option>
+              <option value="pos">Pós-graduação</option>
+              <option value="mestrado_doutorado">Mestrado / Doutorado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="funcao">Função</label>
+            <input type="text" id="funcao" name="funcao" maxlength="120" placeholder="Ex.: Analista, Coordenador(a)" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="turno">Turno</label>
+          <select id="turno" name="turno">
+            <option value="">Selecione</option>
+            <option value="manha">Manhã</option>
+            <option value="tarde">Tarde</option>
+            <option value="noite">Noite</option>
+            <option value="comercial">Comercial</option>
+            <option value="escala">Escala</option>
+            <option value="home_office">Home office flexível</option>
+          </select>
+        </div>
+
+        <p class="form-section-title">Sua opinião sobre o clima (opcional)</p>
+        <div class="form-group">
+          <label for="comentarios">Comentários ou sugestões</label>
+          <textarea id="comentarios" name="comentarios" rows="4" maxlength="2000" placeholder="Se quiser, escreva aqui sua visão sobre o ambiente de trabalho e sugestões." class="form-textarea"></textarea>
+        </div>
+
+        <div id="msg-sucesso" class="msg-sucesso">Obrigado! Sua resposta foi registrada.</div>
+        <button type="submit" class="btn btn-primary">Enviar pesquisa</button>
+      </form>
+      <p style="margin-top:2rem; font-size:0.75rem; color:var(--gray-500);"><a href="admin.html" style="color:var(--gray-500);">Acesso administrativo</a></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'pesquisa_clima_auth';
+      var REGISTROS_KEY = 'pesquisa_clima_registros';
+      var MOCK_USER = 'clima';
+      var MOCK_PASS = 'humi2024';
+
+      var telaLogin = document.getElementById('tela-login');
+      var telaFormulario = document.getElementById('tela-formulario');
+      var formLogin = document.getElementById('form-login');
+      var formPesquisa = document.getElementById('form-pesquisa');
+      var loginErro = document.getElementById('login-erro');
+      var msgSucesso = document.getElementById('msg-sucesso');
+      var btnSair = document.getElementById('btn-sair');
+
+      function sanitize(str) {
+        if (typeof str !== 'string') return '';
+        return str.replace(/[<>\"'&]/g, '').trim().slice(0, 500);
+      }
+
+      function isAuthenticated() {
+        try {
+          return sessionStorage.getItem(STORAGE_KEY) === '1';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function setAuthenticated(value) {
+        try {
+          if (value) {
+            sessionStorage.setItem(STORAGE_KEY, '1');
+          } else {
+            sessionStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (e) {}
+      }
+
+      function showForm() {
+        telaLogin.classList.add('oculto');
+        telaFormulario.classList.add('ativo');
+      }
+
+      function showLogin() {
+        setAuthenticated(false);
+        telaFormulario.classList.remove('ativo');
+        telaLogin.classList.remove('oculto');
+        loginErro.classList.remove('visible');
+        formLogin.reset();
+      }
+
+      if (formLogin) {
+        formLogin.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var usuario = sanitize(document.getElementById('login-usuario').value);
+          var senha = document.getElementById('login-senha').value;
+          loginErro.classList.remove('visible');
+          if (usuario === MOCK_USER && senha === MOCK_PASS) {
+            setAuthenticated(true);
+            showForm();
+          } else {
+            loginErro.classList.add('visible');
+            document.getElementById('login-senha').focus();
+          }
+        });
+      }
+
+      if (btnSair) {
+        btnSair.addEventListener('click', showLogin);
+      }
+
+      function getRegistros() {
+        try {
+          var raw = localStorage.getItem(REGISTROS_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+      function salvarRegistro(dados) {
+        var list = getRegistros();
+        list.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+          data: new Date().toISOString(),
+          genero: dados.genero || '',
+          estado_civil: dados.estado_civil || '',
+          setor: dados.setor || '',
+          tempo_empresa: dados.tempo_empresa || '',
+          idade: dados.idade || '',
+          filhos: dados.filhos || '',
+          formacao: dados.formacao || '',
+          funcao: dados.funcao || '',
+          turno: dados.turno || '',
+          comentarios: (dados.comentarios || '').slice(0, 2000)
+        });
+        try {
+          localStorage.setItem(REGISTROS_KEY, JSON.stringify(list));
+        } catch (err) {
+          console.error('Erro ao salvar:', err);
+        }
+      }
+      if (formPesquisa) {
+        formPesquisa.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var comentariosEl = document.getElementById('comentarios');
+          var comentarios = sanitize(comentariosEl.value);
+          if (comentariosEl.value.length > 2000) return;
+          salvarRegistro({
+            genero: document.getElementById('genero').value,
+            estado_civil: document.getElementById('estado_civil').value,
+            setor: document.getElementById('setor').value,
+            tempo_empresa: document.getElementById('tempo_empresa').value,
+            idade: document.getElementById('idade').value,
+            filhos: document.getElementById('filhos').value,
+            formacao: document.getElementById('formacao').value,
+            funcao: sanitize(document.getElementById('funcao').value),
+            turno: document.getElementById('turno').value,
+            comentarios: comentarios
+          });
+          msgSucesso.classList.add('ativo');
+          formPesquisa.reset();
+          setTimeout(function () {
+            msgSucesso.classList.remove('ativo');
+          }, 5000);
+        });
+      }
+
+      if (isAuthenticated()) {
+        showForm();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — Pesquisa de Clima | Humi Consulting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .page-admin { min-height: 100vh; background: var(--cloud-white); padding: var(--section-pad) var(--space-md); }
+    .page-admin .container { max-width: 1000px; margin: 0 auto; }
+    .card { background: var(--cloud-white-pure); border: 1px solid var(--gray-200); padding: var(--space-xl); margin-bottom: var(--space-xl); }
+    .card h1 { font-size: var(--text-display); color: var(--slate-blue); margin-bottom: var(--space-sm); }
+    .card h2 { font-size: 1.25rem; color: var(--slate-blue-dark); margin: var(--space-lg) 0 var(--space-md); }
+    .form-group { margin-bottom: var(--space-md); }
+    .form-group label { display: block; font-weight: 600; font-size: var(--text-small); color: var(--slate-blue-dark); margin-bottom: var(--space-xs); }
+    .form-group input { width: 100%; max-width: 400px; padding: 0.75rem 1rem; border: 1px solid var(--gray-300); font-family: inherit; font-size: 1rem; }
+    .form-group input:focus { outline: none; border-color: var(--slate-blue); }
+    .btn { display: inline-block; padding: 0.75rem 1.5rem; font-family: inherit; font-weight: 600; font-size: var(--text-small); text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; border: none; transition: background 0.2s, color 0.2s; }
+    .btn-primary { background: var(--slate-blue); color: var(--cloud-white); }
+    .btn-primary:hover { background: var(--slate-blue-dark); }
+    .btn-secondary { background: var(--golden-ochre); color: var(--slate-blue-dark); margin-left: var(--space-sm); }
+    .btn-secondary:hover { background: #c4941a; color: var(--slate-blue-dark); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .login-error { color: #c92a2a; font-size: var(--text-small); margin-top: var(--space-sm); display: none; }
+    .login-error.visible { display: block; }
+    #tela-dashboard { display: none; }
+    #tela-dashboard.ativo { display: block; }
+    #tela-login.oculto { display: none; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-xl); }
+    .top-bar a { color: var(--slate-blue); font-weight: 600; font-size: var(--text-small); }
+    .top-bar a:hover { color: var(--golden-ochre); }
+    .sair-btn { color: var(--gray-500); }
+    .sair-btn:hover { color: var(--slate-blue); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: var(--text-small); }
+    th, td { padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid var(--gray-200); }
+    th { font-weight: 600; color: var(--slate-blue); background: var(--gray-100); }
+    tr:hover td { background: var(--cloud-white); }
+    .insights-box { background: var(--gray-100); border-left: 4px solid var(--golden-ochre); padding: var(--space-lg); margin-top: var(--space-md); white-space: pre-wrap; }
+    .insights-box.loading { color: var(--gray-500); }
+    .insights-box.error { border-left-color: #c92a2a; }
+    .token-group { margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: 1px solid var(--gray-200); }
+    .token-group input { max-width: 100%; }
+    .demo-hint { font-size: 0.75rem; color: var(--gray-500); margin-top: var(--space-md); }
+    .empty-state { color: var(--gray-500); padding: var(--space-xl); text-align: center; }
+    .badge { display: inline-block; padding: 0.2rem 0.5rem; font-size: 0.7rem; background: var(--gray-200); color: var(--gray-700); border-radius: 2px; }
+  </style>
+</head>
+<body class="page-admin">
+  <div id="tela-login" class="container">
+    <a href="index.html" class="logo-link" style="display:inline-block; margin-bottom:1.5rem; color:var(--slate-blue); font-weight:600;">← Voltar ao site</a>
+    <div class="card" style="max-width: 420px;">
+      <h1>Área administrativa</h1>
+      <p style="color:var(--text-muted); font-size:var(--text-small); margin-bottom:1.5rem;">Acesso restrito a gestores.</p>
+      <form id="form-admin-login">
+        <div class="form-group">
+          <label for="admin-user">Usuário</label>
+          <input type="text" id="admin-user" name="usuario" required maxlength="100" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="admin-senha">Senha</label>
+          <input type="password" id="admin-senha" name="senha" required maxlength="100" autocomplete="current-password" />
+        </div>
+        <p id="admin-login-erro" class="login-error" role="alert">Usuário ou senha incorretos.</p>
+        <button type="submit" class="btn btn-primary">Entrar</button>
+        <p class="demo-hint">Demo: usuário <strong>admin</strong> / senha <strong>humi2024</strong></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="tela-dashboard" class="container">
+    <div class="top-bar">
+      <a href="index.html">← Site</a>
+      <a href="pesquisa-clima.html">Pesquisa de clima</a>
+      <button type="button" class="sair-btn btn-link" id="admin-sair">Sair</button>
+    </div>
+
+    <div class="card">
+      <h1>Registros da pesquisa de clima</h1>
+      <p style="color:var(--text-muted); font-size:var(--text-small);">Total: <strong id="total-registros">0</strong> resposta(s)</p>
+      <div class="table-wrap">
+        <table id="tabela-registros">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Setor</th>
+              <th>Função</th>
+              <th>Tempo empresa</th>
+              <th>Turno</th>
+              <th>Comentários</th>
+            </tr>
+          </thead>
+          <tbody id="corpo-tabela"></tbody>
+        </table>
+      </div>
+      <div id="empty-state" class="empty-state" style="display:none;">Nenhum registro ainda. As respostas da pesquisa aparecerão aqui.</div>
+    </div>
+
+    <div class="card">
+      <h2>Insights para melhoria da empresa</h2>
+      <p style="color:var(--text-muted); font-size:var(--text-small); margin-bottom:1rem;">Análise baseada nos dados demográficos e comentários. Geração com IA opcional (token abaixo).</p>
+      <button type="button" class="btn btn-primary" id="btn-insights">Gerar insights (análise automática)</button>
+      <button type="button" class="btn btn-secondary" id="btn-insights-ia" disabled>Gerar com IA (requer token)</button>
+      <div id="insights-output" class="insights-box" style="display:none;"></div>
+      <div class="token-group">
+        <label for="hf-token">Token Hugging Face (opcional, para insights com IA)</label>
+        <input type="password" id="hf-token" placeholder="hf_xxxx..." maxlength="200" />
+        <p class="demo-hint">Obtenha um token gratuito em <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">huggingface.co/settings/tokens</a>. O token fica salvo apenas neste navegador.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var ADMIN_STORAGE = 'pesquisa_clima_admin_auth';
+      var REGISTROS_KEY = 'pesquisa_clima_registros';
+      var HF_TOKEN_KEY = 'pesquisa_clima_hf_token';
+      var MOCK_ADMIN_USER = 'admin';
+      var MOCK_ADMIN_PASS = 'humi2024';
+
+      var LABELS = {
+        genero: { feminino: 'Feminino', masculino: 'Masculino', nao_binario: 'Não binário', outro: 'Outro', prefiro_nao: 'Prefiro não informar' },
+        estado_civil: { solteiro: 'Solteiro(a)', casado: 'Casado(a)', uniao_estavel: 'União estável', divorciado: 'Divorciado(a)', viuvo: 'Viúvo(a)', outro: 'Outro' },
+        setor: { administrativo: 'Administrativo', comercial: 'Comercial', operacoes: 'Operações', ti: 'TI', rh: 'RH', financeiro: 'Financeiro', logistica: 'Logística', outro: 'Outro' },
+        tempo_empresa: { ate_1: 'Até 1 ano', '1_3': '1 a 3 anos', '3_5': '3 a 5 anos', '5_10': '5 a 10 anos', mais_10: 'Mais de 10 anos' },
+        idade: { '18_24': '18-24', '25_34': '25-34', '35_44': '35-44', '45_54': '45-54', '55_mais': '55+' },
+        filhos: { nao: 'Não', '1': '1', '2': '2', '3_mais': '3+' },
+        formacao: { medio: 'Ens. médio', superior_incompleto: 'Sup. incompleto', superior_completo: 'Sup. completo', pos: 'Pós', mestrado_doutorado: 'Mestrado/Doutorado' },
+        turno: { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite', comercial: 'Comercial', escala: 'Escala', home_office: 'Home office' }
+      };
+
+      function getRegistros() {
+        try {
+          var raw = localStorage.getItem(REGISTROS_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function label(field, value) {
+        if (!value) return '—';
+        var map = LABELS[field];
+        return (map && map[value]) ? map[value] : value;
+      }
+
+      function formatData(iso) {
+        if (!iso) return '—';
+        try {
+          var d = new Date(iso);
+          return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+          return iso;
+        }
+      }
+
+      function isAdminAuth() {
+        try {
+          return sessionStorage.getItem(ADMIN_STORAGE) === '1';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function setAdminAuth(val) {
+        try {
+          if (val) sessionStorage.setItem(ADMIN_STORAGE, '1');
+          else sessionStorage.removeItem(ADMIN_STORAGE);
+        } catch (e) {}
+      }
+
+      function showDashboard() {
+        document.getElementById('tela-login').classList.add('oculto');
+        document.getElementById('tela-dashboard').classList.add('ativo');
+        renderTabela();
+        loadHfToken();
+      }
+
+      function showLogin() {
+        setAdminAuth(false);
+        document.getElementById('tela-dashboard').classList.remove('ativo');
+        document.getElementById('tela-login').classList.remove('oculto');
+        document.getElementById('admin-login-erro').classList.remove('visible');
+      }
+
+      function renderTabela() {
+        var registros = getRegistros();
+        var tbody = document.getElementById('corpo-tabela');
+        var totalEl = document.getElementById('total-registros');
+        var emptyEl = document.getElementById('empty-state');
+        totalEl.textContent = registros.length;
+        tbody.innerHTML = '';
+        if (registros.length === 0) {
+          emptyEl.style.display = 'block';
+          return;
+        }
+        emptyEl.style.display = 'none';
+        registros.forEach(function (r) {
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + escapeHtml(formatData(r.data)) + '</td>' +
+            '<td>' + escapeHtml(label('setor', r.setor)) + '</td>' +
+            '<td>' + escapeHtml(r.funcao || '—') + '</td>' +
+            '<td>' + escapeHtml(label('tempo_empresa', r.tempo_empresa)) + '</td>' +
+            '<td>' + escapeHtml(label('turno', r.turno)) + '</td>' +
+            '<td>' + escapeHtml((r.comentarios || '').slice(0, 80)) + (r.comentarios && r.comentarios.length > 80 ? '…' : '') + '</td>';
+          tbody.appendChild(tr);
+        });
+      }
+
+      function escapeHtml(s) {
+        if (!s) return '';
+        var div = document.createElement('div');
+        div.textContent = s;
+        return div.innerHTML;
+      }
+
+      function buildResumoParaIA(registros) {
+        var partes = [];
+        partes.push('Pesquisa de clima organizacional. Total de respostas: ' + registros.length + '.');
+        var bySetor = {};
+        var byTempo = {};
+        var byTurno = {};
+        var comentarios = [];
+        registros.forEach(function (r) {
+          if (r.setor) bySetor[r.setor] = (bySetor[r.setor] || 0) + 1;
+          if (r.tempo_empresa) byTempo[r.tempo_empresa] = (byTempo[r.tempo_empresa] || 0) + 1;
+          if (r.turno) byTurno[r.turno] = (byTurno[r.turno] || 0) + 1;
+          if (r.comentarios && r.comentarios.trim()) comentarios.push(r.comentarios.trim().slice(0, 300));
+        });
+        partes.push('Setores: ' + JSON.stringify(bySetor));
+        partes.push('Tempo de empresa: ' + JSON.stringify(byTempo));
+        partes.push('Turnos: ' + JSON.stringify(byTurno));
+        if (comentarios.length) partes.push('Alguns comentários dos colaboradores: ' + comentarios.slice(0, 5).join(' | '));
+        return partes.join(' ');
+      }
+
+      function gerarInsightsRegras(registros) {
+        if (registros.length === 0) {
+          return 'Não há respostas suficientes para gerar insights. Incentive a equipe a responder à pesquisa de clima.';
+        }
+        var linhas = [];
+        var bySetor = {}, byTempo = {}, byTurno = {}, byIdade = {};
+        var comComentario = 0;
+        registros.forEach(function (r) {
+          if (r.setor) bySetor[r.setor] = (bySetor[r.setor] || 0) + 1;
+          if (r.tempo_empresa) byTempo[r.tempo_empresa] = (byTempo[r.tempo_empresa] || 0) + 1;
+          if (r.turno) byTurno[r.turno] = (byTurno[r.turno] || 0) + 1;
+          if (r.idade) byIdade[r.idade] = (byIdade[r.idade] || 0) + 1;
+          if (r.comentarios && r.comentarios.trim()) comComentario++;
+        });
+        linhas.push('— Resumo —');
+        linhas.push('Total de respostas: ' + registros.length + '. Respostas com comentários: ' + comComentario + '.');
+        linhas.push('');
+        linhas.push('— Por setor —');
+        Object.keys(bySetor).sort(function (a, b) { return bySetor[b] - bySetor[a]; }).forEach(function (k) {
+          linhas.push('• ' + label('setor', k) + ': ' + bySetor[k] + ' resposta(s)');
+        });
+        linhas.push('');
+        linhas.push('— Por tempo de empresa —');
+        Object.keys(byTempo).forEach(function (k) {
+          linhas.push('• ' + label('tempo_empresa', k) + ': ' + byTempo[k]);
+        });
+        linhas.push('');
+        linhas.push('— Sugestões gerais —');
+        linhas.push('• Priorize escuta ativa nos setores com mais respostas.');
+        linhas.push('• Colaboradores com mais tempo de casa podem ser embaixadores de cultura.');
+        linhas.push('• Dê atenção a turnos e modalidades (presencial/remoto) na comunicação.');
+        if (comComentario > 0) linhas.push('• Revise os comentários livres para temas recorrentes e ações específicas.');
+        return linhas.join('\n');
+      }
+
+      function showInsights(text, isError) {
+        var el = document.getElementById('insights-output');
+        el.style.display = 'block';
+        el.textContent = text;
+        el.classList.remove('loading', 'error');
+        if (isError) el.classList.add('error');
+      }
+
+      function loadHfToken() {
+        try {
+          var t = localStorage.getItem(HF_TOKEN_KEY);
+          var input = document.getElementById('hf-token');
+          if (input && t) input.value = t;
+          document.getElementById('btn-insights-ia').disabled = !(t && t.length > 10);
+        } catch (e) {}
+      }
+
+      function saveHfToken() {
+        var input = document.getElementById('hf-token');
+        if (!input) return;
+        var val = (input.value || '').trim();
+        try {
+          if (val) localStorage.setItem(HF_TOKEN_KEY, val);
+          else localStorage.removeItem(HF_TOKEN_KEY);
+        } catch (e) {}
+        document.getElementById('btn-insights-ia').disabled = !(val && val.length > 10);
+      }
+
+      document.getElementById('hf-token').addEventListener('change', saveHfToken);
+      document.getElementById('hf-token').addEventListener('blur', saveHfToken);
+
+      document.getElementById('form-admin-login').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var user = (document.getElementById('admin-user').value || '').trim().slice(0, 100);
+        var pass = document.getElementById('admin-senha').value;
+        document.getElementById('admin-login-erro').classList.remove('visible');
+        if (user === MOCK_ADMIN_USER && pass === MOCK_ADMIN_PASS) {
+          setAdminAuth(true);
+          showDashboard();
+        } else {
+          document.getElementById('admin-login-erro').classList.add('visible');
+        }
+      });
+
+      document.getElementById('admin-sair').addEventListener('click', showLogin);
+
+      document.getElementById('btn-insights').addEventListener('click', function () {
+        var registros = getRegistros();
+        var out = document.getElementById('insights-output');
+        out.style.display = 'block';
+        out.classList.add('loading');
+        out.textContent = 'Gerando...';
+        setTimeout(function () {
+          showInsights(gerarInsightsRegras(registros), false);
+        }, 400);
+      });
+
+      document.getElementById('btn-insights-ia').addEventListener('click', function () {
+        var token = (document.getElementById('hf-token').value || '').trim() || (localStorage.getItem(HF_TOKEN_KEY) || '').trim();
+        if (!token || token.length < 10) {
+          showInsights('Informe e salve um token Hugging Face válido para usar a IA.', true);
+          return;
+        }
+        saveHfToken();
+        var registros = getRegistros();
+        var resumo = buildResumoParaIA(registros);
+        var prompt = 'Com base nos dados abaixo de uma pesquisa de clima organizacional, liste em português 5 insights práticos e sugestões de melhoria para a empresa. Seja objetivo.\n\nDados: ' + resumo;
+        var out = document.getElementById('insights-output');
+        out.style.display = 'block';
+        out.classList.add('loading');
+        out.textContent = 'Chamando IA (Hugging Face)...';
+
+        fetch('https://router.huggingface.co/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({
+            model: 'meta-llama/Llama-3.2-3B-Instruct:fastest',
+            messages: [{ role: 'user', content: prompt.slice(0, 4000) }],
+            max_tokens: 512
+          })
+        })
+          .then(function (res) {
+            if (!res.ok) return res.json().then(function (j) { throw new Error(j.error || j.message || res.statusText); });
+            return res.json();
+          })
+          .then(function (data) {
+            var text = '';
+            if (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) {
+              text = data.choices[0].message.content.trim();
+            } else if (data.choices && data.choices[0] && data.choices[0].text) {
+              text = data.choices[0].text.trim();
+            } else {
+              text = 'Resposta recebida. Formato: ' + JSON.stringify(data).slice(0, 500);
+            }
+            showInsights(text || 'Nenhum texto retornado pela IA.', false);
+          })
+          .catch(function (err) {
+            showInsights('Erro ao chamar IA: ' + (err.message || err), true);
+          });
+      });
+
+      if (isAdminAuth()) {
+        showDashboard();
+      }
+    })();
+  </script>
+</body>
+</html>
